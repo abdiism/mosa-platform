@@ -1,0 +1,204 @@
+/* Isolated styles for CommunityStorefrontPage */
+
+.mosa-comm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 48px;
+}
+
+.mosa-comm-hero {
+  border-radius: 28px;
+  padding: 28px 28px 24px;
+  background: #141413;
+  color: #faf9f6;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mosa-comm-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.mosa-comm-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mosa-comm-flag-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.mosa-comm-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-sans);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.mosa-comm-tagline {
+  margin: 4px 0 0;
+  color: #cbd5e1;
+  font-size: 0.94rem;
+  max-width: 640px;
+}
+
+.mosa-comm-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mosa-comm-stat-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(245, 217, 107, 0.14);
+  border: 1px solid rgba(245, 217, 107, 0.34);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.mosa-comm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mosa-comm-flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.mosa-comm-flag-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.mosa-comm-flag-pill.is-active {
+  background: #f5d96b;
+  border-color: #f5d96b;
+  color: #141413;
+}
+
+.mosa-comm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.mosa-comm-mkt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.mosa-comm-mkt-tab {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.14s ease;
+}
+
+.mosa-comm-mkt-tab:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.mosa-comm-mkt-tab.is-active {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.mosa-comm-search-wrap {
+  min-width: 240px;
+  flex: 0 1 300px;
+}
+
+.mosa-comm-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.mosa-comm-dir-card {
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mosa-comm-dir-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.mosa-comm-dir-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mosa-comm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .mosa-comm-hero {
+    padding: 20px;
+    border-radius: 22px;
+  }
+  .mosa-comm-search-wrap {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}

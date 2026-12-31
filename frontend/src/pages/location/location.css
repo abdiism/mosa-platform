@@ -1,0 +1,143 @@
+/* Isolated styles for LocationHubPage */
+
+.mosa-loc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 48px;
+}
+
+.mosa-loc-hero {
+  border-radius: 28px;
+  padding: 28px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mosa-loc-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mosa-loc-hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-hairline);
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.mosa-loc-hub-btn:hover {
+  border-color: var(--text-primary);
+}
+
+.mosa-loc-hub-btn.is-active {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.mosa-loc-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-sans);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.mosa-loc-sub {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  max-width: 660px;
+}
+
+.mosa-loc-zones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.mosa-loc-zone-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.mosa-loc-zone-chip:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.mosa-loc-zone-chip.is-active {
+  background: var(--highlight-yellow);
+  border-color: var(--highlight-yellow);
+  color: var(--highlight-yellow-text);
+}
+
+.mosa-loc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.mosa-loc-mkt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.mosa-loc-mkt-pill {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mosa-loc-mkt-pill.is-active {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.mosa-loc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .mosa-loc-hero {
+    padding: 20px;
+    border-radius: 22px;
+  }
+}

@@ -1,0 +1,311 @@
+/* Isolated styles for MarketplaceScaffold (Jellykit Category Page inspired) */
+
+.mosa-mkt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 48px;
+}
+
+/* ─── Pastel-Tinted Category Hero Header ────────────────────────── */
+.mosa-mkt-hero {
+  position: relative;
+  border-radius: 28px;
+  padding: 32px 30px;
+  background: var(--mp-hero-gradient, var(--mp-soft-tint));
+  border: 1.5px solid var(--border-hairline, #e5e2dc);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.mosa-mkt-hero-watermark {
+  position: absolute;
+  right: 22px;
+  bottom: -14px;
+  opacity: 0.08;
+  color: var(--mp-accent, var(--text-primary));
+  pointer-events: none;
+  transform: rotate(-10deg);
+}
+
+.mosa-mkt-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 780px;
+}
+
+.mosa-mkt-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mosa-mkt-number-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--mp-badge-bg);
+  color: var(--mp-badge-text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.mosa-mkt-count-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #141413;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.mosa-mkt-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mosa-mkt-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-sans);
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.mosa-mkt-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.mosa-mkt-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.mosa-mkt-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mosa-mkt-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.mosa-mkt-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.mosa-mkt-quick-chip:hover {
+  border-color: var(--mp-accent);
+  transform: translateY(-1px);
+}
+
+.mosa-mkt-quick-chip.is-active {
+  background: var(--mp-accent);
+  border-color: var(--mp-accent);
+  color: #ffffff;
+}
+
+/* ─── 3-Column Subcategory Explorer ────────────────────────────── */
+.mosa-mkt-explorer {
+  border-radius: 24px;
+  padding: 22px 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mosa-mkt-explorer-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.mosa-mkt-explorer-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.mosa-mkt-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mosa-mkt-col {
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mosa-mkt-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.mosa-mkt-col-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+
+.mosa-mkt-col-label:hover {
+  color: var(--mp-accent);
+}
+
+.mosa-mkt-col-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.mosa-mkt-sub-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.mosa-mkt-sub-pill:hover {
+  border-color: var(--mp-accent);
+  color: var(--text-primary);
+}
+
+.mosa-mkt-sub-pill.is-active {
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+/* ─── Featured Row & Full Catalog ──────────────────────────────── */
+.mosa-mkt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mosa-mkt-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.mosa-mkt-section-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.mosa-mkt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+.mosa-mkt-note-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--mp-soft-tint);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+@media (max-width: 960px) {
+  .mosa-mkt-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .mosa-mkt-hero {
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+  .mosa-mkt-explorer {
+    padding: 16px;
+  }
+}

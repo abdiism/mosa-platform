@@ -1,0 +1,996 @@
+/* MOSA App Shell — Jellykit Editorial Grid + Free Student Tools Hatched Outer Margin */
+
+.mosa-shell-frame {
+  max-width: 1480px;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  background-color: var(--bg-canvas);
+  border-left: 1px solid var(--border-hairline);
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+@media (max-width: 1480px) {
+  .mosa-shell-frame {
+    border-left: none;
+    border-right: none;
+  }
+}
+
+/* TopBar */
+.mosa-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 60px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.mosa-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mosa-topbar__icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.mosa-topbar__icon-btn:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.mosa-topbar__mobile-menu-btn {
+  display: none;
+}
+
+.mosa-topbar__collapse-btn {
+  display: inline-flex;
+}
+
+.mosa-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.mosa-brand-mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2.5px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+}
+
+.mosa-brand-mark__sq {
+  border-radius: 2px;
+  background-color: var(--text-primary);
+}
+
+.mosa-brand-mark__sq--accent {
+  background-color: var(--highlight-yellow);
+  border: 1px solid rgba(20, 20, 19, 0.25);
+}
+
+.mosa-brand-name {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.mosa-topbar__quick-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.mosa-topbar__nav-link {
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.mosa-topbar__nav-link:hover {
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.mosa-topbar__nav-link--active {
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mosa-topbar__search-trigger {
+  flex: 0 1 280px;
+  min-width: 170px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mosa-topbar__search-trigger:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.mosa-topbar__kbd {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+}
+
+.mosa-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mosa-topbar__pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mosa-topbar__pill:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.mosa-account-wrap {
+  position: relative;
+}
+
+.mosa-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  inset-inline-start: auto;
+  width: 224px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 85;
+}
+
+.mosa-lang-menu {
+  width: 196px;
+}
+
+.mosa-account-menu__header {
+  padding: 6px 8px 8px;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 4px;
+}
+
+.mosa-account-menu__item {
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.mosa-account-menu__item:hover {
+  background-color: var(--bg-surface-subtle);
+}
+
+/* 3-Zone Workspace Body */
+.mosa-shell-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 290px;
+  align-items: start;
+}
+
+.mosa-shell-body--collapsed {
+  grid-template-columns: 68px minmax(0, 1fr) 290px;
+}
+
+/* Sidebar */
+.mosa-sidebar {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 16px 12px 24px;
+  border-right: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mosa-sidebar--collapsed {
+  padding: 16px 8px 24px;
+  align-items: center;
+}
+
+.mosa-sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+
+.mosa-sidebar__heading {
+  padding: 4px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.mosa-sidebar__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: left;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.mosa-sidebar--collapsed .mosa-sidebar__item {
+  justify-content: center;
+  padding: 9px;
+}
+
+.mosa-sidebar__item:hover {
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.mosa-sidebar__item--active {
+  background-color: var(--surface-inverse);
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.mosa-sidebar__item--active:hover {
+  background-color: var(--surface-inverse-hover);
+  color: var(--text-inverse);
+}
+
+.mosa-sidebar__item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mosa-sidebar__item-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mosa-sidebar__item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mosa-sidebar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.mosa-sidebar__count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.mosa-sidebar__item--active .mosa-sidebar__count {
+  color: var(--text-inverse);
+  opacity: 0.78;
+}
+
+/* Mobile Sidebar Backdrop */
+.mosa-sidebar-backdrop {
+  display: none;
+}
+
+/* Main Content Column */
+.mosa-shell-main {
+  min-width: 0;
+  padding: 24px 28px 40px;
+}
+
+/* Right Sponsored Partner Rail */
+.mosa-partner-rail {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 18px 16px 28px;
+  border-left: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mosa-partner-rail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mosa-partner-rail__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mosa-partner-rail__link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mosa-partner-rail__link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.mosa-partner-rail__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mosa-partner-rail__group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* Dark Interactive Featured Sponsor Card */
+.mosa-partner-featured {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid #262932;
+  background: linear-gradient(155deg, #17181d 0%, #101115 100%);
+  color: #f3f3f0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mosa-partner-featured:hover {
+  transform: translateY(-1px);
+  border-color: var(--highlight-yellow);
+}
+
+.mosa-partner-featured__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mosa-partner-featured__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.mosa-partner-featured__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #b5b9c4;
+}
+
+/* 2-Col Sponsored Grid */
+.mosa-partner-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mosa-partner-grid-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mosa-partner-grid-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.mosa-partner-grid-card__name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.mosa-partner-grid-card__sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Stack Cards */
+.mosa-partner-stack-card {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mosa-partner-stack-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Dashed Open Partner Slots */
+.mosa-partner-open-slot {
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-dashed);
+  background-color: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.mosa-partner-open-slot:hover {
+  border-color: var(--text-primary);
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.mosa-partner-open-slot__title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mosa-partner-open-slot__meta {
+  font-size: 10.5px;
+  color: var(--text-subtle);
+}
+
+.mosa-partner-rail__footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1320px) {
+  .mosa-topbar__quick-nav {
+    display: none;
+  }
+
+  .mosa-shell-body,
+  .mosa-shell-body--collapsed {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .mosa-shell-body--collapsed {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+
+  .mosa-partner-rail {
+    grid-column: 1 / -1;
+    position: static;
+    height: auto;
+    border-left: none;
+    border-top: 1px solid var(--border-hairline);
+    padding: 20px 24px 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  .mosa-topbar {
+    height: 54px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .mosa-topbar__mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .mosa-topbar__collapse-btn,
+  .mosa-topbar__search-trigger,
+  .mosa-topbar__brand-badge,
+  .mosa-topbar__location-pill,
+  .mosa-topbar__install-pill,
+  .mosa-topbar__desktop-account,
+  .mosa-topbar__sign-in-btn,
+  .mosa-topbar__kbd,
+  .mosa-topbar__hide-sm {
+    display: none;
+  }
+
+  .mosa-shell-body,
+  .mosa-shell-body--collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mosa-sidebar {
+    position: fixed;
+    top: 54px;
+    right: 0;
+    left: auto;
+    bottom: 0;
+    width: 276px;
+    height: calc(100vh - 54px);
+    border-right: none;
+    border-left: 1px solid var(--border-hairline);
+    z-index: 86;
+    transform: translateX(100%);
+    transition: transform var(--transition-base);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mosa-sidebar--mobile-open {
+    transform: translateX(0);
+  }
+
+  .mosa-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 54px 0 0 0;
+    z-index: 84;
+    background-color: var(--modal-backdrop);
+  }
+
+  .mosa-shell-main {
+    min-width: 0;
+    max-width: 100%;
+    padding: 16px 14px 104px;
+  }
+
+  .mosa-partner-rail {
+    display: none;
+  }
+}
+
+/* Mobile-Only Sleek Promo Banner (Wealthsimple card style) */
+.mosa-mobile-partner-card {
+  display: none;
+}
+
+.mosa-mobile-dock {
+  display: none;
+}
+
+.mosa-topbar__install-pill {
+  background-color: var(--highlight-yellow-soft);
+  border-color: rgba(234, 179, 8, 0.35);
+  color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+  .mosa-mobile-partner-card {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0 14px 98px;
+    border-radius: 22px;
+    padding: 16px 18px;
+    background: linear-gradient(145deg, #161822 0%, #1e1b4b 55%, #111216 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mosa-mobile-partner-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mosa-mobile-partner-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mosa-mobile-partner-card__close {
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mosa-mobile-partner-card__brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .mosa-mobile-partner-card__desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+
+  .mosa-mobile-partner-card__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .mosa-mobile-partner-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: #ffffff;
+    color: #141413;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .mosa-mobile-partner-card__link {
+    background: transparent;
+    border: none;
+    color: #fde047;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Wealthsimple Floating Frosted-Glass Pill Bottom Dock */
+  .mosa-mobile-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 82;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(20, 20, 19, 0.1);
+    box-shadow:
+      0 12px 32px rgba(20, 20, 19, 0.14),
+      0 2px 6px rgba(20, 20, 19, 0.06);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  }
+
+  [data-theme='dark'] .mosa-mobile-dock {
+    background: rgba(23, 25, 31, 0.86);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .mosa-mobile-dock__btn {
+    position: relative;
+    width: 46px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .mosa-mobile-dock__btn:hover {
+    transform: translateY(-2px) scale(1.06);
+    color: var(--text-primary);
+  }
+
+  .mosa-mobile-dock__btn:active {
+    transform: scale(0.93);
+  }
+
+  .mosa-mobile-dock__btn.is-active {
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--border-hairline);
+  }
+
+  .mosa-mobile-dock__dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--accent-color, var(--highlight-yellow));
+    border: 1.5px solid var(--bg-surface);
+  }
+
+  .mosa-mobile-dock__score-pill {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    transform: scale(0.76);
+    pointer-events: none;
+  }
+
+  /* Bottom Sheet Hubs Drawer */
+  .mosa-mobile-hubs-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: var(--modal-backdrop);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 78px;
+  }
+
+  .mosa-mobile-hubs-sheet {
+    width: 100%;
+    margin: 0 10px;
+    padding: 12px 16px 18px;
+    border-radius: 26px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: mosaSheetUp 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mosa-mobile-hubs-sheet__handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 0 auto;
+  }
+
+  .mosa-mobile-hubs-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mosa-mobile-hubs-sheet__head strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .mosa-mobile-hubs-sheet__head span {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .mosa-mobile-hubs-sheet__close {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mosa-mobile-hubs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mosa-mobile-hub-tile {
+    padding: 12px 8px;
+    border-radius: 18px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+
+  .mosa-mobile-hub-tile:hover,
+  .mosa-mobile-hub-tile:active {
+    transform: translateY(-2px);
+    border-color: var(--text-primary);
+  }
+
+  .mosa-mobile-hub-tile.is-active {
+    border-color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+
+  .mosa-mobile-hub-tile__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mosa-mobile-hub-tile__name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .mosa-mobile-hubs-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mosa-mobile-hubs-quick button {
+    flex: 1 1 100px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+}
