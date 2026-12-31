@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Edit3,
   Megaphone,
+  PauseCircle,
   RefreshCw,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Star,
@@ -26,6 +29,7 @@ import {
   Badge,
   Button,
   Card,
+  CredibilityBadge,
   EmptyState,
   Input,
   Modal,
@@ -59,6 +63,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
   const [listings, setListings] = useState<ListingItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<ListingStatus | 'all'>('pending');
+  const [marketplaceFilter, setMarketplaceFilter] = useState<MarketplaceSlug | 'all'>('all');
+  const [modSearch, setModSearch] = useState('');
   const [inquiries, setInquiries] = useState<AdInquiry[]>([]);
   const [adSlots, setAdSlots] = useState<AdSlot[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -130,10 +136,44 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     return { map, total };
   }, [listings]);
 
+  const marketplaceBreakdown = useMemo(() => {
+    const counts = MARKETPLACES_META.map((mkt) => {
+      const total = listings.filter((l) => l.marketplace === mkt.slug).length;
+      const approved = listings.filter(
+        (l) => l.marketplace === mkt.slug && l.status === 'approved',
+      ).length;
+      const pending = listings.filter(
+        (l) => l.marketplace === mkt.slug && l.status === 'pending',
+      ).length;
+      return { mkt, total, approved, pending };
+    });
+    const maxTotal = Math.max(1, ...counts.map((c) => c.total));
+    return counts.map((c) => ({ ...c, pct: Math.round((c.total / maxTotal) * 100) }));
+  }, [listings]);
+
+  const statusCounts = useMemo(
+    () => ({
+      pending: listings.filter((l) => l.status === 'pending').length,
+      approved: listings.filter((l) => l.status === 'approved').length,
+      rejected: listings.filter((l) => l.status === 'rejected').length,
+      paused: listings.filter((l) => l.status === 'paused').length,
+      all: listings.length,
+    }),
+    [listings],
+  );
+
   const filteredModeration = useMemo(() => {
-    if (statusFilter === 'all') return listings;
-    return listings.filter((l) => l.status === statusFilter);
-  }, [listings, statusFilter]);
+    const q = modSearch.trim().toLowerCase();
+    return listings.filter((l) => {
+      if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+      if (marketplaceFilter !== 'all' && l.marketplace !== marketplaceFilter) return false;
+      if (!q) return true;
+      return [l.title, l.titleRu, l.sellerName, l.subcategory, l.locationZone]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [listings, statusFilter, marketplaceFilter, modSearch]);
 
   const filteredLogs = useMemo(() => {
     const q = auditSearch.trim().toLowerCase();
@@ -156,12 +196,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     id: string,
     status: ListingStatus,
     featured?: boolean,
+    verifySeller?: boolean,
   ) => {
     try {
-      const updated = await api.admin.moderateListing(id, { status, featured });
+      const updated = await api.admin.moderateListing(id, {
+        status,
+        featured,
+        verifySeller,
+      });
       setListings((prev) => prev.map((l) => (l.id === id ? updated : l)));
       showToast({
-        title: t(`Listing updated (${status})`, `Статус обновлён: ${status}`),
+        title: verifySeller
+          ? t('Listing approved & seller verified', 'Одобрено, продавец верифицирован')
+          : t(`Listing updated (${status})`, `Статус обновлён: ${status}`),
         variant: status === 'approved' ? 'success' : 'info',
       });
       void api.admin.overview().then(setOverview).catch(() => {});
@@ -304,12 +351,31 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           <h1 className="mosa-admin-title">
             {t('MOSA Admin Control Center', 'Панель управления MOSA')}
           </h1>
+          <p className="mosa-admin-subtitle">
+            {t(
+              'Inspect uploaded product & style photos, verify providers, track RUDN Launch-12 supply, and audit platform security.',
+              'Проверяйте фото работ, верифицируйте продавцов, отслеживайте 12 категорий РУДН и журнал безопасности.',
+            )}
+          </p>
         </div>
 
-        <Button variant="secondary" loading={loading} onClick={() => void loadAll()}>
-          <RefreshCw size={15} />
-          {t('Refresh data', 'Обновить')}
-        </Button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {statusCounts.pending > 0 && (
+            <Button
+              variant="primary"
+              onClick={() => {
+                setStatusFilter('pending');
+                setTab('moderation');
+              }}
+            >
+              {t(`Review ${statusCounts.pending} Pending`, `На проверке: ${statusCounts.pending}`)}
+            </Button>
+          )}
+          <Button variant="secondary" loading={loading} onClick={() => void loadAll()}>
+            <RefreshCw size={15} />
+            {t('Refresh', 'Обновить')}
+          </Button>
+        </div>
       </section>
 
       <div className="mosa-admin-tabs" role="tablist">
@@ -320,7 +386,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           className={`mosa-admin-tab${tab === 'overview' ? ' is-active' : ''}`}
           onClick={() => setTab('overview')}
         >
-          {t('Overview & Launch 12', 'Обзор и Запуск 12')}
+          {t('Overview & Analytics', 'Обзор и аналитика')}
         </button>
         <button
           type="button"
@@ -329,7 +395,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           className={`mosa-admin-tab${tab === 'moderation' ? ' is-active' : ''}`}
           onClick={() => setTab('moderation')}
         >
-          {t('Moderation Queue', 'Очередь модерации')} ({overview?.pendingListings ?? 0})
+          {t('Moderation & Photos', 'Модерация и фото')} ({statusCounts.pending})
         </button>
         <button
           type="button"
@@ -339,7 +405,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           onClick={() => setTab('ads')}
         >
           <Megaphone size={14} />
-          {t('Ads & Sponsors', 'Реклама и спонсоры')} ({inquiries.filter((i) => i.status === 'new').length})
+          {t('Partners & Slots', 'Партнёры и слоты')} ({inquiries.filter((i) => i.status === 'new').length})
         </button>
         <button
           type="button"
@@ -370,11 +436,63 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               </span>
             </div>
             <div className="mosa-admin-kpi">
-              <span className="mosa-admin-kpi-label">{t('Ad Clicks / New Inquiries', 'Клики / Заявки рекламы')}</span>
+              <span className="mosa-admin-kpi-label">{t('Partner Clicks / Inquiries', 'Клики / Заявки партнёров')}</span>
               <span className="mosa-admin-kpi-val">
                 {adSlots.reduce((sum, s) => sum + s.clicks, 0)} / {overview?.newAdInquiries ?? 0}
               </span>
             </div>
+          </div>
+
+          <div className="mosa-admin-two-col">
+            <section className="mosa-admin-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+                  {t('Marketplace Supply Mix', 'Баланс по 6 маркетплейсам')}
+                </h2>
+                <Badge variant="outline">{listings.length} total</Badge>
+              </div>
+              <div className="mosa-admin-mix-list">
+                {marketplaceBreakdown.map(({ mkt, total, approved, pending, pct }) => (
+                  <div key={mkt.slug} className="mosa-admin-mix-item">
+                    <div className="mosa-admin-mix-head">
+                      <span>{lang === 'ru' ? mkt.nameRu : mkt.name}</span>
+                      <span className="tabular-nums">
+                        {approved} live {pending > 0 ? `· ${pending} pending` : ''} ({total})
+                      </span>
+                    </div>
+                    <div className="mosa-admin-bar-track">
+                      <div className="mosa-admin-bar-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="mosa-admin-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+                  {t('Recent Security Telemetry', 'Последние события безопасности')}
+                </h2>
+                <Button variant="ghost" size="sm" onClick={() => setTab('audit')}>
+                  {t('View all', 'Все логи')}
+                </Button>
+              </div>
+              <div className="mosa-admin-feed">
+                {auditLogs.slice(0, 5).map((entry) => (
+                  <div key={entry.id} className="mosa-admin-feed-row">
+                    <div>
+                      <Badge variant="dark" size="sm">{entry.action}</Badge>
+                      <span style={{ marginLeft: 8, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        {entry.actorEmail ?? entry.actorId}
+                      </span>
+                    </div>
+                    <span className="mosa-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      {new Date(entry.createdAt).toLocaleTimeString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
 
           <section className="mosa-admin-card">
@@ -410,6 +528,31 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
       {tab === 'moderation' && (
         <section className="mosa-admin-card">
+          <div className="mosa-admin-mod-filters">
+            <div style={{ flex: '1 1 240px', maxWidth: 340 }}>
+              <Input
+                value={modSearch}
+                onChange={(e) => setModSearch(e.target.value)}
+                leftIcon={<Search size={14} />}
+                placeholder={t('Search title, seller, zone...', 'Поиск по названию, продавцу...')}
+              />
+            </div>
+
+            <Select
+              value={marketplaceFilter}
+              onChange={(e) =>
+                setMarketplaceFilter(e.target.value as MarketplaceSlug | 'all')
+              }
+              options={[
+                { value: 'all', label: t('All 6 Marketplaces', 'Все маркетплейсы') },
+                ...MARKETPLACES_META.map((m) => ({
+                  value: m.slug,
+                  label: lang === 'ru' ? m.nameRu : m.name,
+                })),
+              ]}
+            />
+          </div>
+
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {(['pending', 'approved', 'rejected', 'paused', 'all'] as const).map((st) => (
               <Button
@@ -418,7 +561,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 variant={statusFilter === st ? 'primary' : 'secondary'}
                 onClick={() => setStatusFilter(st)}
               >
-                {st}
+                {st} ({statusCounts[st]})
               </Button>
             ))}
           </div>
@@ -426,17 +569,58 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           {filteredModeration.length > 0 ? (
             filteredModeration.map((item) => {
               const mkt = MARKETPLACE_BY_SLUG[item.marketplace];
+              const itemPhotos = item.photos ?? [];
               return (
                 <article key={item.id} className="mosa-admin-row">
-                  <div style={{ flex: '1 1 340px' }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
+                  <div className="mosa-admin-row-media">
+                    {itemPhotos.length > 0 ? (
+                      <div className="mosa-admin-thumb-strip">
+                        <button
+                          type="button"
+                          className="mosa-admin-cover-btn"
+                          onClick={() => onOpenListing(item)}
+                          title={t('Inspect all photos', 'Смотреть все фото')}
+                        >
+                          <img src={itemPhotos[0]} alt={item.title} />
+                          <span className="mosa-admin-photo-badge">
+                            <Camera size={10} />
+                            {itemPhotos.length}/4
+                          </span>
+                        </button>
+                        {itemPhotos.length > 1 && (
+                          <div className="mosa-admin-mini-thumbs">
+                            {itemPhotos.slice(1, 4).map((pSrc, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                className="mosa-admin-mini-thumb"
+                                onClick={() => onOpenListing(item)}
+                              >
+                                <img src={pSrc} alt="" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mosa-admin-no-photo">
+                        <Camera size={15} />
+                        <span>0 photos</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ flex: '1 1 300px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                       <Badge variant={item.status === 'approved' ? 'green' : item.status === 'pending' ? 'yellow' : 'outline'}>
                         {item.status}
                       </Badge>
                       {item.featured && <Badge variant="dark">Featured</Badge>}
+                      {item.sellerVerified && <Badge variant="green">Verified Seller</Badge>}
                       <Badge variant="outline">
                         {lang === 'ru' ? mkt.shortNameRu : mkt.shortName} · {item.subcategory}
                       </Badge>
+                      <CredibilityBadge score={item.sellerCredibilityScore} />
                     </div>
 
                     <button
@@ -450,13 +634,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         fontSize: '1rem',
                         color: 'var(--text-primary)',
                         textAlign: 'left',
+                        cursor: 'pointer',
                       }}
                     >
                       {item.title}
                     </button>
 
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                      {item.sellerName} · {item.priceRub.toLocaleString()} ₽ · {item.locationZone}
+                      {item.sellerName} · {item.priceRub.toLocaleString()} ₽ / {item.priceUnit} · {item.locationZone}
                     </div>
                   </div>
 
@@ -469,14 +654,34 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <CheckCircle2 size={14} />
                       {t('Approve', 'Одобрить')}
                     </Button>
+                    {!item.sellerVerified && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void handleModerate(item.id, 'approved', item.featured, true)}
+                      >
+                        <ShieldCheck size={14} />
+                        {t('Approve + Verify', 'Одобрить + Знак')}
+                      </Button>
+                    )}
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={() => void handleModerate(item.id, item.status, !item.featured)}
                     >
                       <Star size={14} />
-                      {item.featured ? t('Unfeature', 'Убрать из топ') : t('Feature', 'В топ')}
+                      {item.featured ? t('Unfeature', 'Снять топ') : t('Feature', 'В топ')}
                     </Button>
+                    {item.status !== 'paused' && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void handleModerate(item.id, 'paused', false)}
+                      >
+                        <PauseCircle size={14} />
+                        {t('Pause', 'Пауза')}
+                      </Button>
+                    )}
                     <Button
                       variant="danger"
                       size="sm"
@@ -549,7 +754,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
           <section className="mosa-admin-card">
             <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
-              {t('Live Right-Rail & Banner Ad Slots', 'Управление рекламными слотами')}
+              {t('Live Right-Rail & Banner Placement Slots', 'Управление слотами партнёров')}
             </h2>
             {adSlots.map((slot) => (
               <article key={slot.id} className="mosa-admin-row">
@@ -627,7 +832,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         onClose={() => setEditingSlot(null)}
         title={
           editingSlot
-            ? `${t('Edit Ad Slot', 'Редактировать слот')}: ${editingSlot.slotKey}`
+            ? `${t('Edit Placement Slot', 'Редактировать слот')}: ${editingSlot.slotKey}`
             : ''
         }
         size="lg"

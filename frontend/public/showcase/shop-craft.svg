@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Cultural fashion and dorm resale showcase">
+  <rect width="640" height="400" fill="#f5f3ff"/>
+  <rect x="44" y="48" width="552" height="304" rx="28" fill="#ffffff" stroke="#ddd6fe" stroke-width="2"/>
+  <rect x="74" y="80" width="210" height="240" rx="22" fill="#6d28d9"/>
+  <rect x="116" y="138" width="126" height="120" rx="18" fill="#ede9fe"/>
+  <path d="M150 138v-14a29 29 0 0 1 58 0v14" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+  <rect x="314" y="88" width="144" height="28" rx="14" fill="#ede9fe"/>
+  <text x="386" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#5b21b6">PRODUCT PHOTO #2</text>
+  <text x="314" y="160" font-family="Plus Jakarta Sans, sans-serif" font-size="28" font-weight="800" fill="#141413">Handcrafted</text>
+  <text x="314" y="194" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="700" fill="#6d28d9">Bags &amp; Resale</text>
+  <text x="314" y="236" font-family="Inter, sans-serif" font-size="16" fill="#52525b">Hand-checked campus exchange items</text>
+  <rect x="314" y="264" width="134" height="44" rx="14" fill="#facc15"/>
+  <text x="381" y="291" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#141413">RUDN Pickup</text>
+</svg>

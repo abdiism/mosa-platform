@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  Camera,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Globe2,
   Heart,
   MapPin,
@@ -37,6 +40,7 @@ export function ListingDetailModal({ listing, open, onClose }: ListingDetailModa
 
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
 
   // Booking form state
   const [preferredDate, setPreferredDate] = useState('');
@@ -64,6 +68,7 @@ export function ListingDetailModal({ listing, open, onClose }: ListingDetailModa
 
   useEffect(() => {
     if (open && listing) {
+      setSelectedPhotoIdx(0);
       setBookingSent(false);
       setPreferredDate('');
       setNotes('');
@@ -76,6 +81,8 @@ export function ListingDetailModal({ listing, open, onClose }: ListingDetailModa
   if (!listing) return null;
 
   const isSaved = savedIds.includes(listing.id);
+  const photos = listing.photos ?? [];
+  const safePhotoIdx = selectedPhotoIdx < photos.length ? selectedPhotoIdx : 0;
   const palette = getMarketplaceTheme(listing.marketplace);
   const mpMeta = MARKETPLACE_BY_SLUG[listing.marketplace];
   const softTint = mode === 'dark' ? palette.softTintDark : palette.softTintLight;
@@ -163,6 +170,63 @@ export function ListingDetailModal({ listing, open, onClose }: ListingDetailModa
       subtitle={`${mpMeta ? t(mpMeta.name, mpMeta.nameRu) : listing.marketplace} · ${listing.subcategory}`}
       closeLabel={dict.actions.close}
     >
+      {photos.length > 0 && (
+        <div className="mosa-detail-gallery">
+          <div className="mosa-detail-gallery__stage">
+            <img
+              src={photos[safePhotoIdx]}
+              alt={`${title} (${safePhotoIdx + 1}/${photos.length})`}
+              className="mosa-detail-gallery__hero-img"
+            />
+            <span className="mosa-detail-gallery__counter">
+              <Camera size={12} />
+              {safePhotoIdx + 1} / {photos.length}
+            </span>
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="mosa-detail-gallery__nav mosa-detail-gallery__nav--prev"
+                  aria-label={t('Previous photo', 'Предыдущее фото')}
+                  onClick={() =>
+                    setSelectedPhotoIdx((prev) => (prev - 1 + photos.length) % photos.length)
+                  }
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="mosa-detail-gallery__nav mosa-detail-gallery__nav--next"
+                  aria-label={t('Next photo', 'Следующее фото')}
+                  onClick={() =>
+                    setSelectedPhotoIdx((prev) => (prev + 1) % photos.length)
+                  }
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </>
+            )}
+          </div>
+
+          {photos.length > 1 && (
+            <div className="mosa-detail-gallery__thumbs">
+              {photos.map((photoSrc, idx) => (
+                <button
+                  key={`${photoSrc.slice(0, 32)}-${idx}`}
+                  type="button"
+                  className={`mosa-detail-gallery__thumb${idx === safePhotoIdx ? ' is-active' : ''}`}
+                  onClick={() => setSelectedPhotoIdx(idx)}
+                  aria-label={t(`Style photo ${idx + 1}`, `Фото ${idx + 1}`)}
+                >
+                  <img src={photoSrc} alt="" />
+                  <span className="mosa-detail-gallery__thumb-badge">#{idx + 1}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <div
         className="mosa-detail-banner"
         style={{

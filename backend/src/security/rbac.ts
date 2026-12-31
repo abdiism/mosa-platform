@@ -3,7 +3,11 @@ import type { PublicUser, SupportedLanguage, UserRole } from '@mosa/shared';
 import { env } from '../config/env.ts';
 import { getDb } from '../db/connection.ts';
 import { getClientIp, recordAuditEvent } from './audit.ts';
-import { hashToken } from './crypto.ts';
+import {
+  hashToken,
+  isSessionHashRevoked,
+  verifyStatelessSessionToken,
+} from './crypto.ts';
 import { AppError, sendFailure } from './errors.ts';
 
 declare global {
@@ -34,11 +38,12 @@ interface SessionUserRow {
   created_at: string;
 }
 
-const SESSION_COOKIE_REGEX = /^[A-Za-z0-9_-]{24,128}$/;
+const SESSION_COOKIE_REGEX = /^[A-Za-z0-9._-]{24,640}$/;
 
 /**
  * Resolves the HttpOnly `mosa_sid` cookie by hashing it with SHA-256 and checking non-expired
- * sessions in SQLite. Never leaks private fields like password_hash onto req.user.
+ * sessions in SQLite. In serverless Netlify multi-container deployments, falls back cleanly to
+ * verifying the HMAC-SHA256 signed session envelope when the SQLite row lives on another container.
  */
 export function sessionResolver(req: Request, _res: Response, next: NextFunction): void {
   req.user = undefined;
@@ -52,6 +57,11 @@ export function sessionResolver(req: Request, _res: Response, next: NextFunction
   }
 
   const tokenHash = hashToken(rawToken);
+  if (isSessionHashRevoked(tokenHash)) {
+    next();
+    return;
+  }
+
   const nowIso = new Date().toISOString();
   const db = getDb();
 
@@ -82,6 +92,70 @@ export function sessionResolver(req: Request, _res: Response, next: NextFunction
   if (!row) {
     // Opportunistically clean up expired session entry if present.
     db.prepare('DELETE FROM sessions WHERE token_hash = ? AND expires_at <= ?').run(tokenHash, nowIso);
+
+    if (process.env.NETLIFY === 'true') {
+      const claims = verifyStatelessSessionToken(rawToken, env.SESSION_SECRET);
+      if (claims) {
+        const userRow = db
+          .prepare(
+            `SELECT id AS user_id, name, email, role, preferred_language, campus_zone,
+                    bio, avatar_url, languages_json, verified_seller, credibility_score, created_at
+             FROM users
+             WHERE id = ?`,
+          )
+          .get(claims.uid) as Omit<SessionUserRow, 'token_hash' | 'csrf_token' | 'expires_at'> | undefined;
+
+        if (userRow) {
+          let parsedLangs: string[] = ['English'];
+          try {
+            const rawLangs = JSON.parse(userRow.languages_json || '["English"]');
+            if (Array.isArray(rawLangs)) {
+              parsedLangs = rawLangs.filter((x) => typeof x === 'string');
+            }
+          } catch {
+            parsedLangs = ['English'];
+          }
+          req.user = {
+            id: userRow.user_id,
+            name: userRow.name,
+            email: userRow.email,
+            role: userRow.role,
+            preferredLanguage: userRow.preferred_language,
+            campusZone: userRow.campus_zone,
+            bio: userRow.bio ?? '',
+            avatarUrl: userRow.avatar_url ?? null,
+            languagesSpoken: parsedLangs,
+            verifiedSeller: userRow.verified_seller === 1,
+            credibilityScore: Number(userRow.credibility_score ?? 100),
+            createdAt: userRow.created_at,
+          };
+          req.sessionId = tokenHash;
+          req.sessionCsrfToken = claims.csrf;
+        } else if (
+          claims.email &&
+          claims.name &&
+          (claims.role === 'customer' || claims.role === 'seller' || claims.role === 'admin')
+        ) {
+          req.user = {
+            id: claims.uid,
+            name: claims.name,
+            email: claims.email,
+            role: claims.role as UserRole,
+            preferredLanguage: (claims.lang as SupportedLanguage) || 'en',
+            campusZone: claims.zone || 'RUDN Campus',
+            bio: '',
+            avatarUrl: null,
+            languagesSpoken: ['English'],
+            verifiedSeller: false,
+            credibilityScore: 100,
+            createdAt: nowIso,
+          };
+          req.sessionId = tokenHash;
+          req.sessionCsrfToken = claims.csrf;
+        }
+      }
+    }
+
     next();
     return;
   }

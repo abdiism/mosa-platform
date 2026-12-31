@@ -107,6 +107,7 @@ export interface CreateListingPayload {
   communities: CommunitySlug[];
   intentions: IntentionSlug[];
   tags?: string[];
+  photos?: string[];
   launchPriorityCategory?: string | null;
 }
 

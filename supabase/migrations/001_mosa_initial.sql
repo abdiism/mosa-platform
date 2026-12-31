@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS public.listings (
   tags_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   featured BOOLEAN NOT NULL DEFAULT FALSE,
   launch_priority_category TEXT,
+  photos_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'approved', 'rejected', 'paused')),
   rating_avg DOUBLE PRECISION NOT NULL DEFAULT 0,

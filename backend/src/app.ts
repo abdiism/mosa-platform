@@ -37,7 +37,17 @@ function buildExpressApp(options?: CreateAppOptions): Express {
 
   app.use(securityHeaders);
   app.use(corsMiddleware);
-  app.use(express.json({ limit: '64kb' }));
+
+  // Strict 64kb JSON limit globally; 2mb limit scoped strictly to seller listing media uploads.
+  const sellerJsonParser = express.json({ limit: '2mb' });
+  const defaultJsonParser = express.json({ limit: '64kb' });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api/seller')) {
+      sellerJsonParser(req, res, next);
+      return;
+    }
+    defaultJsonParser(req, res, next);
+  });
   app.use(cookieParser());
 
   const generalApiLimiter = createRateLimiter({

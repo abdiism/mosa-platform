@@ -34,6 +34,7 @@ export function listSavedItems(userId: string): {
         l.communities_json,
         l.intentions_json,
         l.tags_json,
+        l.photos_json,
         l.featured,
         l.launch_priority_category,
         l.status,

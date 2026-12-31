@@ -384,4 +384,83 @@ describe('MOSA Marketplace & Discovery API', () => {
     expect(profileUpdate.body.data.user.avatarUrl).toBe('/avatars/campus.svg');
     expect(profileUpdate.body.data.user.bio).toContain('RUDN Medical student');
   });
+
+  it('supports up to 4 verified listing photos while blocking SVG/XSS payloads and >4 images', async () => {
+    const seller = await loginAs(app, 'seller.beauty@mosa.local', 'MosaSeller!2026');
+    const admin = await loginAs(app, 'admin@mosa.local', 'MosaAdmin!2026');
+
+    // Valid minimal 1x1 PNG (starts with 89 50 4E 47 0D 0A 1A 0A, length >= 16 bytes)
+    const validPng =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII=';
+
+    const baseListing = {
+      marketplace: 'beauty',
+      categoryGroup: 'Hair',
+      subcategory: 'African braiding',
+      title: 'Boho Braids Gallery Studio',
+      summary: 'Crisp knotless boho braids with 4 curated lookbook photos near RUDN.',
+      description: 'Includes wash, blow-dry, and styling near RUDN Campus Gate 2.',
+      priceRub: 3200,
+      priceUnit: 'session',
+      actionMode: 'book',
+      locationHub: 'rudn',
+      locationZone: 'RUDN Dorm 6',
+      languages: ['English', 'Russian'],
+      communities: ['nigerian', 'pan-african'],
+      intentions: ['change-hairstyle'],
+    };
+
+    // 1. Reject 5 photos (> max 4)
+    const tooManyRes = await seller.agent
+      .post('/api/seller/listings')
+      .set('x-csrf-token', seller.csrfToken)
+      .send({
+        ...baseListing,
+        photos: [validPng, validPng, validPng, validPng, 'https://example.com/extra.jpg'],
+      });
+    expect(tooManyRes.status).toBe(400);
+
+    // 2. Reject SVG data URI / javascript: XSS / fake PNG magic bytes
+    for (const badPhoto of [
+      'data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC9zdmc+',
+      'javascript:alert(1)',
+      'data:image/png;base64,PGh0bWw+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0PjwvaHRtbD4=',
+    ]) {
+      const badRes = await seller.agent
+        .post('/api/seller/listings')
+        .set('x-csrf-token', seller.csrfToken)
+        .send({ ...baseListing, photos: [badPhoto] });
+      expect(badRes.status).toBe(400);
+    }
+
+    // 3. Accept up to 4 valid photos (mixed PNG upload + https URL + /showcase path)
+    const created = await seller.agent
+      .post('/api/seller/listings')
+      .set('x-csrf-token', seller.csrfToken)
+      .send({
+        ...baseListing,
+        photos: [
+          validPng,
+          'https://images.unsplash.com/photo-1560066984-138dadb4c035',
+          '/showcase/beauty-braids.svg',
+          validPng,
+        ],
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.data.photos).toHaveLength(4);
+    const createdId = created.body.data.id as string;
+
+    // 4. Approve and verify public listings return the uploaded 4 photos
+    const modRes = await admin.agent
+      .patch(`/api/admin/listings/${createdId}/moderate`)
+      .set('x-csrf-token', admin.csrfToken)
+      .send({ status: 'approved', verifySeller: true });
+    expect(modRes.status).toBe(200);
+    expect(modRes.body.data.photos).toHaveLength(4);
+    expect(modRes.body.data.sellerVerified).toBe(true);
+
+    const publicRes = await request(app).get(`/api/listings/${createdId}`);
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.data.photos).toHaveLength(4);
+  });
 });

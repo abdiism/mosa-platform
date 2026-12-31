@@ -10,7 +10,7 @@
 .mosa-admin-hero {
   border-radius: 26px;
   padding: 26px 28px;
-  background: #141413;
+  background: linear-gradient(135deg, #141413 0%, #1e1f22 100%);
   color: #faf9f6;
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
@@ -20,6 +20,12 @@
   gap: 16px;
 }
 
+.mosa-admin-hero .mosa-btn--primary {
+  background: #facc15;
+  color: #141413;
+  border-color: #facc15;
+}
+
 .mosa-admin-title {
   margin: 0;
   font-family: 'Plus Jakarta Sans', var(--font-sans);
@@ -27,6 +33,13 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   color: #ffffff;
+}
+
+.mosa-admin-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: rgba(250, 249, 246, 0.74);
+  max-width: 62ch;
 }
 
 .mosa-admin-tabs {
@@ -85,6 +98,12 @@
   color: var(--text-primary);
 }
 
+.mosa-admin-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .mosa-admin-card {
   border-radius: 22px;
   padding: 22px;
@@ -93,6 +112,51 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.mosa-admin-mix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mosa-admin-mix-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mosa-admin-mix-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.mosa-admin-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mosa-admin-feed-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.mosa-admin-mod-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .mosa-admin-row {
@@ -105,6 +169,88 @@
   justify-content: space-between;
   align-items: center;
   gap: 14px;
+}
+
+.mosa-admin-row-media {
+  flex: 0 0 auto;
+}
+
+.mosa-admin-thumb-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mosa-admin-cover-btn {
+  position: relative;
+  width: 96px;
+  height: 72px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+.mosa-admin-cover-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mosa-admin-photo-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.82);
+  color: #faf9f6;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mosa-admin-mini-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mosa-admin-mini-thumb {
+  width: 28px;
+  height: 21px;
+  padding: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+.mosa-admin-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mosa-admin-no-photo {
+  width: 96px;
+  height: 72px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 .mosa-admin-launch-grid {
@@ -173,6 +319,9 @@
 @media (max-width: 900px) {
   .mosa-admin-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mosa-admin-two-col {
+    grid-template-columns: 1fr;
   }
 }
 

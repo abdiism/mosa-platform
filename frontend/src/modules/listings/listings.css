@@ -28,6 +28,91 @@
   flex-direction: column;
   justify-content: space-between;
   border-bottom: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.mosa-listing-card--with-photo .mosa-listing-card__header {
+  height: 158px;
+}
+
+.mosa-listing-card--compact.mosa-listing-card--with-photo .mosa-listing-card__header {
+  height: 132px;
+}
+
+.mosa-listing-card__cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.mosa-listing-card:hover .mosa-listing-card__cover-img {
+  transform: scale(1.03);
+}
+
+.mosa-listing-card__photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 20, 19, 0.34) 0%,
+    rgba(20, 20, 19, 0.04) 48%,
+    rgba(20, 20, 19, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+.mosa-listing-card__top-row,
+.mosa-listing-card__bottom-row {
+  position: relative;
+  z-index: 2;
+}
+
+.mosa-listing-card__photo-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mosa-listing-card__photo-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.78);
+  color: #faf9f6;
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.mosa-listing-card__photo-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.56);
+  backdrop-filter: blur(6px);
+}
+
+.mosa-listing-card__photo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+}
+
+.mosa-listing-card__photo-dot.is-active {
+  width: 14px;
+  background: #facc15;
 }
 
 .mosa-listing-card--compact .mosa-listing-card__header {
@@ -269,4 +354,110 @@
 
 .mosa-star-btn:hover {
   transform: scale(1.12);
+}
+
+/* Detail Modal Photo Gallery (up to 4 photos) */
+.mosa-detail-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mosa-detail-gallery__stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-subtle);
+  aspect-ratio: 16 / 9;
+  max-height: 300px;
+}
+
+.mosa-detail-gallery__hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mosa-detail-gallery__counter {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.8);
+  color: #faf9f6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.mosa-detail-gallery__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 20, 19, 0.72);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mosa-detail-gallery__nav--prev {
+  left: 10px;
+}
+
+.mosa-detail-gallery__nav--next {
+  right: 10px;
+}
+
+.mosa-detail-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mosa-detail-gallery__thumb {
+  position: relative;
+  height: 62px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border-hairline);
+  padding: 0;
+  background: var(--bg-surface-subtle);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mosa-detail-gallery__thumb.is-active {
+  border-color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.mosa-detail-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mosa-detail-gallery__thumb-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.78);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
 }

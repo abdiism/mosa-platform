@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS listings (
   tags_json TEXT NOT NULL,
   featured INTEGER NOT NULL DEFAULT 0,
   launch_priority_category TEXT,
+  photos_json TEXT NOT NULL DEFAULT '[]',
   status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected', 'paused')),
   rating_avg REAL NOT NULL DEFAULT 0,
   rating_count INTEGER NOT NULL DEFAULT 0,
@@ -210,6 +211,11 @@ export function applySchema(db: SqlDatabase): void {
       COMMIT;
       PRAGMA foreign_keys = ON;
     `);
+  }
+
+  const listingCols = db.prepare('PRAGMA table_info(listings)').all() as Array<{ name: string }>;
+  if (!listingCols.some((c) => c.name === 'photos_json')) {
+    db.exec("ALTER TABLE listings ADD COLUMN photos_json TEXT NOT NULL DEFAULT '[]';");
   }
 
   const bookingCols = db.prepare('PRAGMA table_info(bookings)').all() as Array<{ name: string }>;

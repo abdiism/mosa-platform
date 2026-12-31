@@ -52,6 +52,8 @@ export type IntentionSlug =
 
 export type ListingStatus = 'pending' | 'approved' | 'rejected' | 'paused';
 
+export const MAX_LISTING_PHOTOS = 4;
+
 export interface ListingItem {
   id: string;
   slug: string;
@@ -77,6 +79,7 @@ export interface ListingItem {
   communities: CommunitySlug[];
   intentions: IntentionSlug[];
   tags: string[];
+  photos: string[];
   featured: boolean;
   launchPriorityCategory: string | null;
   status: ListingStatus;

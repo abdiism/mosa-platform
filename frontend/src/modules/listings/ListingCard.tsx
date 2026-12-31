@@ -1,4 +1,5 @@
-import { ArrowRight, Heart, MapPin, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Camera, Heart, MapPin, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import { MARKETPLACE_BY_SLUG, type ListingItem, type MarketplaceSlug } from '@mosa/shared';
 import { getMarketplaceTheme, useTheme } from '@themes/index.ts';
 import { useI18n } from '@i18n/index.ts';
@@ -51,11 +52,20 @@ export function ListingCard({
   const badgeBg = mode === 'dark' ? palette.badgeBgDark : palette.badgeBgLight;
   const badgeText = mode === 'dark' ? palette.badgeTextDark : palette.badgeTextLight;
 
-  const headerStyle = {
-    backgroundColor: softTint,
-    backgroundImage: `repeating-linear-gradient(135deg, transparent 0px, transparent 10px, ${stripeHex} 10px, ${stripeHex} 12px)`,
-    borderTop: accentColor ? `2px solid ${accentColor}` : undefined,
-  };
+  const photos = listing.photos ?? [];
+  const hasPhotos = photos.length > 0;
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const safePhotoIndex = activePhotoIndex < photos.length ? activePhotoIndex : 0;
+
+  const headerStyle = hasPhotos
+    ? {
+        borderTop: accentColor ? `2px solid ${accentColor}` : undefined,
+      }
+    : {
+        backgroundColor: softTint,
+        backgroundImage: `repeating-linear-gradient(135deg, transparent 0px, transparent 10px, ${stripeHex} 10px, ${stripeHex} 12px)`,
+        borderTop: accentColor ? `2px solid ${accentColor}` : undefined,
+      };
 
   const title = t(listing.title, listing.titleRu);
   const summary = t(listing.summary, listing.summaryRu);
@@ -68,9 +78,22 @@ export function ListingCard({
 
   return (
     <article
-      className={`mosa-listing-card ${compact ? 'mosa-listing-card--compact' : ''} ${className}`.trim()}
+      className={`mosa-listing-card ${compact ? 'mosa-listing-card--compact' : ''} ${hasPhotos ? 'mosa-listing-card--with-photo' : ''} ${className}`.trim()}
     >
       <div className="mosa-listing-card__header" style={headerStyle}>
+        {hasPhotos && (
+          <>
+            <img
+              src={photos[safePhotoIndex]}
+              alt={title}
+              className="mosa-listing-card__cover-img"
+              loading="lazy"
+              onClick={() => onOpen(listing)}
+            />
+            <div className="mosa-listing-card__photo-scrim" aria-hidden="true" />
+          </>
+        )}
+
         <div className="mosa-listing-card__top-row">
           <div className="mosa-listing-card__pills">
             <span
@@ -106,9 +129,35 @@ export function ListingCard({
         </div>
 
         <div className="mosa-listing-card__bottom-row">
-          <div className="mosa-listing-card__icon-tile" aria-hidden="true">
-            {MARKETPLACE_EMOJI[listing.marketplace] ?? '✨'}
-          </div>
+          {hasPhotos ? (
+            <div className="mosa-listing-card__photo-controls">
+              <span className="mosa-listing-card__photo-count">
+                <Camera size={11} />
+                {safePhotoIndex + 1}/{photos.length}
+              </span>
+              {photos.length > 1 && (
+                <div className="mosa-listing-card__photo-dots" role="tablist" aria-label={t('Preview photos', 'Фотографии')}>
+                  {photos.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`mosa-listing-card__photo-dot${idx === safePhotoIndex ? ' is-active' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePhotoIndex(idx);
+                      }}
+                      aria-label={`Photo ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="mosa-listing-card__icon-tile" aria-hidden="true">
+              {MARKETPLACE_EMOJI[listing.marketplace] ?? '✨'}
+            </div>
+          )}
+
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <CredibilityBadge score={listing.sellerCredibilityScore} />
             {listing.sellerVerified && listing.featured && (

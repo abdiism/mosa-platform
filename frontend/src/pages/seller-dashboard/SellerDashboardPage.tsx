@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Edit3,
   Eye,
@@ -8,6 +9,8 @@ import {
   PauseCircle,
   PlayCircle,
   Plus,
+  Search,
+  Sparkles,
   Store,
   Trash2,
   XCircle,
@@ -19,6 +22,7 @@ import {
   LOCATION_HUBS,
   MARKETPLACE_BY_SLUG,
   MARKETPLACES_META,
+  MAX_LISTING_PHOTOS,
   type ActionMode,
   type BookingRequest,
   type BookingStatus,
@@ -43,6 +47,8 @@ import {
 } from '@ui/index.ts';
 import { api, type CreateListingPayload } from '@services/api-client.ts';
 import { useAuth } from '@modules/auth/AuthContext.tsx';
+import { ListingCard } from '@modules/listings/ListingCard.tsx';
+import { ProductPhotoUploader } from './components/ProductPhotoUploader.tsx';
 import './seller.css';
 
 interface SellerDashboardPageProps {
@@ -106,6 +112,7 @@ interface SellerFormState {
   languages: string[];
   communities: CommunitySlug[];
   intentions: IntentionSlug[];
+  photos: string[];
   launchPriorityCategory: string;
 }
 
@@ -130,6 +137,7 @@ function buildDefaultForm(): SellerFormState {
     languages: ['English', 'Russian'],
     communities: ['pan-african'],
     intentions: [],
+    photos: [],
     launchPriorityCategory: '',
   };
 }
@@ -147,6 +155,9 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [listingSearch, setListingSearch] = useState('');
+  const [listingFilter, setListingFilter] = useState<ListingStatus | 'all'>('all');
+  const [bookingFilter, setBookingFilter] = useState<'all' | 'pending' | 'accepted' | 'completed'>('all');
   const [form, setForm] = useState<SellerFormState>(buildDefaultForm);
 
   const isSellerOrAdmin = user?.role === 'seller' || user?.role === 'admin';
@@ -189,13 +200,77 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
     const approved = myListings.filter((l) => l.status === 'approved').length;
     const pending = myListings.filter((l) => l.status === 'pending').length;
     const pendingBookings = bookings.filter((b) => b.status === 'pending').length;
+    const withPhotos = myListings.filter((l) => (l.photos?.length ?? 0) > 0).length;
     return {
       approved,
       pending,
       totalBookings: bookings.length,
       pendingBookings,
+      withPhotos,
     };
   }, [myListings, bookings]);
+
+  const filteredMyListings = useMemo(() => {
+    const q = listingSearch.trim().toLowerCase();
+    return myListings.filter((item) => {
+      if (listingFilter !== 'all' && item.status !== listingFilter) return false;
+      if (!q) return true;
+      return [item.title, item.titleRu, item.subcategory, item.locationZone]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [myListings, listingSearch, listingFilter]);
+
+  const filteredBookings = useMemo(() => {
+    if (bookingFilter === 'all') return bookings;
+    return bookings.filter((b) => b.status === bookingFilter);
+  }, [bookings, bookingFilter]);
+
+  const previewListing: ListingItem = useMemo(
+    () => ({
+      id: editingId ?? 'preview',
+      slug: 'preview',
+      sellerId: user?.id ?? 'preview',
+      sellerName: user?.name ?? 'Your Studio',
+      sellerVerified: Boolean(user?.verifiedSeller),
+      sellerCredibilityScore: user?.credibilityScore ?? 100,
+      marketplace: form.marketplace,
+      categoryGroup: form.categoryGroup,
+      subcategory: form.subcategory,
+      title: form.title.trim() || t('Your Listing Title', 'Название вашего предложения'),
+      titleRu: form.titleRu.trim() || form.title.trim() || 'Название вашего предложения',
+      summary:
+        form.summary.trim() ||
+        t(
+          'Add a crisp summary and upload up to 4 product or style photos to stand out.',
+          'Добавьте краткое описание и загрузите до 4 фотографий работ или товаров.',
+        ),
+      summaryRu:
+        form.summaryRu.trim() ||
+        form.summary.trim() ||
+        'Добавьте краткое описание и до 4 фотографий.',
+      description: form.description.trim(),
+      descriptionRu: form.descriptionRu.trim(),
+      priceRub: Math.max(0, Math.round(Number(form.priceRub) || 0)),
+      priceUnit: form.priceUnit.trim() || 'session',
+      actionMode: form.actionMode,
+      locationHub: form.locationHub,
+      locationZone: form.locationZone.trim() || currentHubMeta.zones[0],
+      languages: form.languages,
+      communities: form.communities,
+      intentions: form.intentions,
+      tags: [],
+      photos: form.photos,
+      featured: false,
+      launchPriorityCategory: form.launchPriorityCategory || null,
+      status: 'approved',
+      ratingAvg: 5.0,
+      ratingCount: 1,
+      createdAt: new Date().toISOString(),
+    }),
+    [editingId, user, form, currentHubMeta, t],
+  );
 
   const handleMarketplaceChange = (nextSlug: MarketplaceSlug) => {
     const mkt = MARKETPLACE_BY_SLUG[nextSlug];
@@ -243,6 +318,7 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
       languages: item.languages,
       communities: item.communities,
       intentions: item.intentions,
+      photos: (item.photos ?? []).slice(0, MAX_LISTING_PHOTOS),
       launchPriorityCategory: item.launchPriorityCategory ?? '',
     });
     setTab('create');
@@ -293,6 +369,7 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
       languages: form.languages.length > 0 ? form.languages : ['English'],
       communities: form.communities,
       intentions: form.intentions,
+      photos: form.photos.slice(0, MAX_LISTING_PHOTOS),
       launchPriorityCategory: form.launchPriorityCategory || null,
     };
 
@@ -312,8 +389,8 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
         setMyListings((prev) => [created, ...prev]);
         showToast({
           title: t(
-            'Listing submitted for moderation',
-            'Объявление отправлено на модерацию',
+            'Listing submitted with photos for moderation',
+            'Объявление с фото отправлено на модерацию',
           ),
           variant: 'success',
         });
@@ -407,8 +484,8 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
             icon={<Store size={24} />}
             title={t('Sign in to access Seller Studio', 'Войдите в Кабинет исполнителя')}
             description={t(
-              'Publish your skills, home-cooked food, salon services, or dorm items across RUDN & Moscow and receive direct bookings.',
-              'Размещайте услуги, еду, товары или объявления рядом с РУДН и принимайте заявки напрямую.',
+              'Publish your skills, home-cooked food, salon services, or dorm items across RUDN & Moscow with up to 4 style photos.',
+              'Размещайте услуги, еду, товары или объявления рядом с РУДН с галереей до 4 фото.',
             )}
             action={
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
@@ -435,8 +512,8 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
             icon={<Store size={24} />}
             title={t('Seller account required', 'Требуется аккаунт продавца')}
             description={t(
-              `You are signed in as ${user.email} (customer). Register a Seller account to publish listings and manage bookings.`,
-              `Вы вошли как покупатель (${user.email}). Зарегистрируйте аккаунт продавца, чтобы добавлять объявления.`,
+              `You are signed in as ${user.email} (customer). Register a Seller account to publish listings and upload product photos.`,
+              `Вы вошли как покупатель (${user.email}). Зарегистрируйте аккаунт продавца, чтобы публиковать объявления с фото.`,
             )}
             action={
               <Button
@@ -458,14 +535,14 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
   return (
     <div className="mosa-seller-page">
       <section className="mosa-seller-hero">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+        <div className="mosa-seller-hero__main">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             <Badge variant="yellow">
               <Store size={12} />
               {t('Seller Studio', 'Кабинет исполнителя')}
             </Badge>
             {user.verifiedSeller && (
-              <Badge variant="green">{t('Verified Seller', 'Проверенный продавец')}</Badge>
+              <Badge variant="green">{t('Verified Provider', 'Проверенный продавец')}</Badge>
             )}
             <CredibilityBadge
               score={user.credibilityScore}
@@ -474,42 +551,65 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
             />
           </div>
           <h1 className="mosa-seller-title">
-            {t(`Welcome, ${user.name}`, `Добро пожаловать, ${user.name}`)}
+            {t(`Welcome back, ${user.name}`, `С возвращением, ${user.name}`)}
           </h1>
+          <p className="mosa-seller-subtitle">
+            {t(
+              'Manage listings, showcase up to 4 product/style photos per offer, and respond quickly to campus orders.',
+              'Управляйте объявлениями, загружайте до 4 фотографий работ и отвечайте на заявки студентов.',
+            )}
+          </p>
+
+          <div className="mosa-seller-reliability-meter">
+            <div className="mosa-seller-reliability-meter__head">
+              <span>{t('Reliability Standing', 'Индекс надёжности')}</span>
+              <strong>{user.credibilityScore} / 100</strong>
+            </div>
+            <div className="mosa-seller-reliability-track">
+              <div
+                className="mosa-seller-reliability-fill"
+                style={{ width: `${Math.max(4, Math.min(100, user.credibilityScore))}%` }}
+              />
+            </div>
+          </div>
         </div>
 
-        <Button
-          variant="primary"
-          onClick={() => {
-            resetEditor();
-            setTab('create');
-          }}
-        >
-          <Plus size={16} />
-          {t('Create New Listing', 'Добавить объявление')}
-        </Button>
+        <div className="mosa-seller-hero__actions">
+          <Button
+            variant="primary"
+            onClick={() => {
+              resetEditor();
+              setTab('create');
+            }}
+          >
+            <Plus size={16} />
+            {t('New Listing & Photos', 'Новое объявление + фото')}
+          </Button>
+        </div>
       </section>
 
       <div className="mosa-seller-kpis">
         <div className="mosa-seller-kpi">
           <span className="mosa-seller-kpi-label">{t('Approved Live', 'Активные')}</span>
           <span className="mosa-seller-kpi-value">{kpis.approved}</span>
+          <span className="mosa-seller-kpi-note">{t('Visible in catalog', 'В каталоге')}</span>
         </div>
         <div className="mosa-seller-kpi">
           <span className="mosa-seller-kpi-label">{t('Pending Review', 'На проверке')}</span>
           <span className="mosa-seller-kpi-value">{kpis.pending}</span>
-        </div>
-        <div className="mosa-seller-kpi">
-          <span className="mosa-seller-kpi-label">{t('Total Inquiries', 'Всего заявок')}</span>
-          <span className="mosa-seller-kpi-value">{kpis.totalBookings}</span>
+          <span className="mosa-seller-kpi-note">{t('Awaiting admin OK', 'Ожидают модерации')}</span>
         </div>
         <div className="mosa-seller-kpi">
           <span className="mosa-seller-kpi-label">{t('Needs Response', 'Ждут ответа')}</span>
           <span className="mosa-seller-kpi-value">{kpis.pendingBookings}</span>
+          <span className="mosa-seller-kpi-note">
+            {kpis.totalBookings} {t('total inquiries', 'всего заявок')}
+          </span>
         </div>
         <div className="mosa-seller-kpi">
-          <span className="mosa-seller-kpi-label">{t('Credibility Score', 'Рейтинг доверия')}</span>
-          <span className="mosa-seller-kpi-value">{user.credibilityScore}/100</span>
+          <span className="mosa-seller-kpi-label">{t('With Style Photos', 'С галереей фото')}</span>
+          <span className="mosa-seller-kpi-value">{kpis.withPhotos}</span>
+          <span className="mosa-seller-kpi-note">{t('Max 4 photos each', 'До 4 фото в каждом')}</span>
         </div>
       </div>
 
@@ -542,276 +642,359 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
           className={`mosa-seller-tab${tab === 'create' ? ' is-active' : ''}`}
           onClick={() => setTab('create')}
         >
-          <Plus size={15} />
+          <Camera size={15} />
           {editingId
-            ? t('Edit Listing', 'Редактировать')
-            : t('Create New Listing', 'Новое объявление')}
+            ? t('Edit Listing & Photos', 'Редактировать + фото')
+            : t('Create & Upload Photos', 'Создать + загрузить фото')}
         </button>
       </div>
 
       {tab === 'create' && (
-        <form className="mosa-seller-form-card" onSubmit={handleSubmitListing}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
-              {editingId
-                ? t('Edit Listing Details', 'Редактирование объявления')
-                : t('Publish a New Listing', 'Публикация нового объявления')}
-            </h2>
-            {editingId && (
-              <Button variant="ghost" size="sm" onClick={resetEditor}>
-                {t('Cancel edit', 'Отменить редактирование')}
+        <div className="mosa-seller-studio-split">
+          <form className="mosa-seller-form-card" onSubmit={handleSubmitListing}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+                {editingId
+                  ? t('Edit Listing & Photo Gallery', 'Редактирование объявления и фото')
+                  : t('Publish New Listing', 'Публикация нового объявления')}
+              </h2>
+              {editingId && (
+                <Button variant="ghost" size="sm" onClick={resetEditor}>
+                  {t('Cancel edit', 'Отменить редактирование')}
+                </Button>
+              )}
+            </div>
+
+            <ProductPhotoUploader
+              photos={form.photos}
+              onChange={(nextPhotos) => setForm((p) => ({ ...p, photos: nextPhotos }))}
+            />
+
+            <div className="mosa-seller-form-grid-3">
+              <Select
+                label={t('Marketplace', 'Маркетплейс')}
+                value={form.marketplace}
+                onChange={(e) =>
+                  handleMarketplaceChange(e.target.value as MarketplaceSlug)
+                }
+                options={MARKETPLACES_META.map((m) => ({
+                  value: m.slug,
+                  label: lang === 'ru' ? m.nameRu : m.name,
+                }))}
+              />
+
+              <Select
+                label={t('Category Group', 'Группа категорий')}
+                value={form.categoryGroup}
+                onChange={(e) => handleColumnChange(e.target.value)}
+                options={currentMktMeta.columns.map((c) => ({
+                  value: c.groupKey,
+                  label: lang === 'ru' ? c.labelRu : c.label,
+                }))}
+              />
+
+              <Select
+                label={t('Subcategory', 'Подкатегория')}
+                value={form.subcategory}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, subcategory: e.target.value }))
+                }
+                options={currentColumn.items.map((item) => ({
+                  value: item,
+                  label: item,
+                }))}
+              />
+            </div>
+
+            <div className="mosa-seller-form-grid">
+              <Input
+                label={t('Title (EN) *', 'Название (EN) *')}
+                value={form.title}
+                onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+                placeholder="e.g. Knotless Box Braids near RUDN"
+                required
+              />
+              <Input
+                label={t('Title (RU)', 'Название (RU)')}
+                value={form.titleRu}
+                onChange={(e) => setForm((p) => ({ ...p, titleRu: e.target.value }))}
+                placeholder="напр. Брейды без узлов у РУДН"
+              />
+            </div>
+
+            <div className="mosa-seller-form-grid">
+              <Input
+                label={t('Short Summary (EN) *', 'Кратко (EN) *')}
+                value={form.summary}
+                onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
+                placeholder="Fast, gentle braiding in 3 hours — dorm visits available"
+                required
+              />
+              <Input
+                label={t('Short Summary (RU)', 'Кратко (RU)')}
+                value={form.summaryRu}
+                onChange={(e) => setForm((p) => ({ ...p, summaryRu: e.target.value }))}
+                placeholder="Аккуратное плетение за 3 часа с выездом в общежитие"
+              />
+            </div>
+
+            <div className="mosa-seller-form-grid">
+              <Textarea
+                label={t('Full Description (EN) *', 'Подробное описание (EN) *')}
+                rows={3}
+                value={form.description}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, description: e.target.value }))
+                }
+                required
+              />
+              <Textarea
+                label={t('Full Description (RU)', 'Подробное описание (RU)')}
+                rows={3}
+                value={form.descriptionRu}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, descriptionRu: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className="mosa-seller-form-grid-3">
+              <Input
+                label={t('Price (RUB) *', 'Цена (₽) *')}
+                type="number"
+                min={0}
+                value={form.priceRub}
+                onChange={(e) => setForm((p) => ({ ...p, priceRub: e.target.value }))}
+                required
+              />
+              <Input
+                label={t('Price Unit', 'За единицу')}
+                value={form.priceUnit}
+                onChange={(e) => setForm((p) => ({ ...p, priceUnit: e.target.value }))}
+                placeholder="session / plate / hour / item"
+              />
+              <Select
+                label={t('Action Mode', 'Действие')}
+                value={form.actionMode}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, actionMode: e.target.value as ActionMode }))
+                }
+                options={ACTION_MODES.map((m) => ({ value: m, label: m }))}
+              />
+            </div>
+
+            <div className="mosa-seller-form-grid-3">
+              <Select
+                label={t('Location Hub', 'Основная локация')}
+                value={form.locationHub}
+                onChange={(e) => {
+                  const hubSlug = e.target.value as LocationHubSlug;
+                  const hub =
+                    LOCATION_HUBS.find((h) => h.slug === hubSlug) ?? LOCATION_HUBS[0];
+                  setForm((p) => ({
+                    ...p,
+                    locationHub: hubSlug,
+                    locationZone: hub.zones[0],
+                  }));
+                }}
+                options={LOCATION_HUBS.map((h) => ({
+                  value: h.slug,
+                  label: lang === 'ru' ? h.nameRu : h.name,
+                }))}
+              />
+              <Input
+                label={t('Campus Zone / Metro', 'Район / Метро')}
+                value={form.locationZone}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, locationZone: e.target.value }))
+                }
+                placeholder={currentHubMeta.zones.join(' / ')}
+              />
+              <Select
+                label={t('RUDN Launch 12 Category (optional)', 'Приоритет запуска 12 (опц.)')}
+                value={form.launchPriorityCategory}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, launchPriorityCategory: e.target.value }))
+                }
+                options={[
+                  { value: '', label: t('None / Standard listing', 'Нет / Обычное объявление') },
+                  ...LAUNCH_12_CATEGORIES.map((c) => ({
+                    value: c.id,
+                    label: `#${c.priority} ${lang === 'ru' ? c.nameRu : c.name}`,
+                  })),
+                ]}
+              />
+            </div>
+
+            <div className="mosa-seller-chip-group">
+              <span className="mosa-seller-chip-label">{t('Languages Spoken', 'Языки общения')}</span>
+              <div className="mosa-seller-chips">
+                {LANGUAGE_OPTIONS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    className={`mosa-seller-chip${form.languages.includes(l) ? ' is-selected' : ''}`}
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        languages: toggleArrayValue(p.languages, l),
+                      }))
+                    }
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mosa-seller-chip-group">
+              <span className="mosa-seller-chip-label">{t('Cultural Communities Served', 'Сообщества')}</span>
+              <div className="mosa-seller-chips">
+                {COMMUNITY_STOREFRONTS.map((c) => (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    className={`mosa-seller-chip${form.communities.includes(c.slug) ? ' is-selected' : ''}`}
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        communities: toggleArrayValue(p.communities, c.slug),
+                      }))
+                    }
+                  >
+                    {c.flag} {lang === 'ru' ? c.nameRu : c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mosa-seller-chip-group">
+              <span className="mosa-seller-chip-label">{t('Matching Customer Intentions', 'Сценарии использования')}</span>
+              <div className="mosa-seller-chips">
+                {CUSTOMER_INTENTIONS.map((intent) => (
+                  <button
+                    key={intent.slug}
+                    type="button"
+                    className={`mosa-seller-chip${form.intentions.includes(intent.slug) ? ' is-selected' : ''}`}
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        intentions: toggleArrayValue(p.intentions, intent.slug),
+                      }))
+                    }
+                  >
+                    {intent.emoji} {lang === 'ru' ? intent.labelRu : intent.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  resetEditor();
+                  setTab('listings');
+                }}
+              >
+                {t('Cancel', 'Отмена')}
               </Button>
-            )}
-          </div>
-
-          <div className="mosa-seller-form-grid-3">
-            <Select
-              label={t('Marketplace', 'Маркетплейс')}
-              value={form.marketplace}
-              onChange={(e) =>
-                handleMarketplaceChange(e.target.value as MarketplaceSlug)
-              }
-              options={MARKETPLACES_META.map((m) => ({
-                value: m.slug,
-                label: lang === 'ru' ? m.nameRu : m.name,
-              }))}
-            />
-
-            <Select
-              label={t('Category Group', 'Группа категорий')}
-              value={form.categoryGroup}
-              onChange={(e) => handleColumnChange(e.target.value)}
-              options={currentMktMeta.columns.map((c) => ({
-                value: c.groupKey,
-                label: lang === 'ru' ? c.labelRu : c.label,
-              }))}
-            />
-
-            <Select
-              label={t('Subcategory', 'Подкатегория')}
-              value={form.subcategory}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, subcategory: e.target.value }))
-              }
-              options={currentColumn.items.map((item) => ({
-                value: item,
-                label: item,
-              }))}
-            />
-          </div>
-
-          <div className="mosa-seller-form-grid">
-            <Input
-              label={t('Title (EN) *', 'Название (EN) *')}
-              value={form.title}
-              onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder="e.g. Knotless Box Braids near RUDN"
-              required
-            />
-            <Input
-              label={t('Title (RU)', 'Название (RU)')}
-              value={form.titleRu}
-              onChange={(e) => setForm((p) => ({ ...p, titleRu: e.target.value }))}
-              placeholder="напр. Брейды без узлов у РУДН"
-            />
-          </div>
-
-          <div className="mosa-seller-form-grid">
-            <Input
-              label={t('Short Summary (EN) *', 'Кратко (EN) *')}
-              value={form.summary}
-              onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
-              placeholder="Fast, gentle braiding in 3 hours — dorm visits available"
-              required
-            />
-            <Input
-              label={t('Short Summary (RU)', 'Кратко (RU)')}
-              value={form.summaryRu}
-              onChange={(e) => setForm((p) => ({ ...p, summaryRu: e.target.value }))}
-              placeholder="Аккуратное плетение за 3 часа с выездом в общежитие"
-            />
-          </div>
-
-          <div className="mosa-seller-form-grid">
-            <Textarea
-              label={t('Full Description (EN) *', 'Подробное описание (EN) *')}
-              rows={3}
-              value={form.description}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, description: e.target.value }))
-              }
-              required
-            />
-            <Textarea
-              label={t('Full Description (RU)', 'Подробное описание (RU)')}
-              rows={3}
-              value={form.descriptionRu}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, descriptionRu: e.target.value }))
-              }
-            />
-          </div>
-
-          <div className="mosa-seller-form-grid-3">
-            <Input
-              label={t('Price (RUB) *', 'Цена (₽) *')}
-              type="number"
-              min={0}
-              value={form.priceRub}
-              onChange={(e) => setForm((p) => ({ ...p, priceRub: e.target.value }))}
-              required
-            />
-            <Input
-              label={t('Price Unit', 'За единицу')}
-              value={form.priceUnit}
-              onChange={(e) => setForm((p) => ({ ...p, priceUnit: e.target.value }))}
-              placeholder="session / plate / hour / item"
-            />
-            <Select
-              label={t('Action Mode', 'Действие')}
-              value={form.actionMode}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, actionMode: e.target.value as ActionMode }))
-              }
-              options={ACTION_MODES.map((m) => ({ value: m, label: m }))}
-            />
-          </div>
-
-          <div className="mosa-seller-form-grid-3">
-            <Select
-              label={t('Location Hub', 'Основная локация')}
-              value={form.locationHub}
-              onChange={(e) => {
-                const hubSlug = e.target.value as LocationHubSlug;
-                const hub =
-                  LOCATION_HUBS.find((h) => h.slug === hubSlug) ?? LOCATION_HUBS[0];
-                setForm((p) => ({
-                  ...p,
-                  locationHub: hubSlug,
-                  locationZone: hub.zones[0],
-                }));
-              }}
-              options={LOCATION_HUBS.map((h) => ({
-                value: h.slug,
-                label: lang === 'ru' ? h.nameRu : h.name,
-              }))}
-            />
-            <Input
-              label={t('Campus Zone / Metro', 'Район / Метро')}
-              value={form.locationZone}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, locationZone: e.target.value }))
-              }
-              placeholder={currentHubMeta.zones.join(' / ')}
-            />
-            <Select
-              label={t('RUDN Launch 12 Category (optional)', 'Приоритет запуска 12 (опц.)')}
-              value={form.launchPriorityCategory}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, launchPriorityCategory: e.target.value }))
-              }
-              options={[
-                { value: '', label: t('None / Standard listing', 'Нет / Обычное объявление') },
-                ...LAUNCH_12_CATEGORIES.map((c) => ({
-                  value: c.id,
-                  label: `#${c.priority} ${lang === 'ru' ? c.nameRu : c.name}`,
-                })),
-              ]}
-            />
-          </div>
-
-          <div className="mosa-seller-chip-group">
-            <span className="mosa-seller-chip-label">{t('Languages Spoken', 'Языки общения')}</span>
-            <div className="mosa-seller-chips">
-              {LANGUAGE_OPTIONS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  className={`mosa-seller-chip${form.languages.includes(l) ? ' is-selected' : ''}`}
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      languages: toggleArrayValue(p.languages, l),
-                    }))
-                  }
-                >
-                  {l}
-                </button>
-              ))}
+              <Button type="submit" variant="primary" loading={submitting}>
+                {editingId
+                  ? t('Save Changes', 'Сохранить изменения')
+                  : t('Publish Listing', 'Опубликовать объявление')}
+              </Button>
             </div>
-          </div>
+          </form>
 
-          <div className="mosa-seller-chip-group">
-            <span className="mosa-seller-chip-label">{t('Cultural Communities Served', 'Сообщества')}</span>
-            <div className="mosa-seller-chips">
-              {COMMUNITY_STOREFRONTS.map((c) => (
-                <button
-                  key={c.slug}
-                  type="button"
-                  className={`mosa-seller-chip${form.communities.includes(c.slug) ? ' is-selected' : ''}`}
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      communities: toggleArrayValue(p.communities, c.slug),
-                    }))
-                  }
-                >
-                  {c.flag} {lang === 'ru' ? c.nameRu : c.name}
-                </button>
-              ))}
+          <aside className="mosa-seller-preview-pane">
+            <div className="mosa-seller-preview-card">
+              <div className="mosa-seller-preview-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.84rem' }}>
+                  <Sparkles size={14} />
+                  {t('Live Card Preview', 'Превью карточки')}
+                </span>
+                <Badge variant="outline" size="sm">
+                  {form.photos.length}/{MAX_LISTING_PHOTOS} {t('photos', 'фото')}
+                </Badge>
+              </div>
+              <ListingCard
+                listing={previewListing}
+                onOpen={() => {}}
+                saved={false}
+                onToggleSave={async () => false}
+              />
+              <p className="mosa-seller-preview-tip">
+                {t(
+                  'Tip: Cards with 2-4 crisp photos receive higher trust and faster bookings across RUDN & Moscow.',
+                  'Совет: карточки с 2–4 чёткими фото получают больше доверия и быстрых заявок.',
+                )}
+              </p>
             </div>
-          </div>
-
-          <div className="mosa-seller-chip-group">
-            <span className="mosa-seller-chip-label">{t('Matching Customer Intentions', 'Сценарии использования')}</span>
-            <div className="mosa-seller-chips">
-              {CUSTOMER_INTENTIONS.map((intent) => (
-                <button
-                  key={intent.slug}
-                  type="button"
-                  className={`mosa-seller-chip${form.intentions.includes(intent.slug) ? ' is-selected' : ''}`}
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      intentions: toggleArrayValue(p.intentions, intent.slug),
-                    }))
-                  }
-                >
-                  {intent.emoji} {lang === 'ru' ? intent.labelRu : intent.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                resetEditor();
-                setTab('listings');
-              }}
-            >
-              {t('Cancel', 'Отмена')}
-            </Button>
-            <Button type="submit" variant="primary" loading={submitting}>
-              {editingId
-                ? t('Save Changes', 'Сохранить изменения')
-                : t('Publish Listing', 'Опубликовать объявление')}
-            </Button>
-          </div>
-        </form>
+          </aside>
+        </div>
       )}
 
       {tab === 'listings' && (
         <section className="mosa-seller-list">
+          <div className="mosa-seller-toolbar">
+            <div style={{ flex: '1 1 240px', maxWidth: 340 }}>
+              <Input
+                value={listingSearch}
+                onChange={(e) => setListingSearch(e.target.value)}
+                leftIcon={<Search size={14} />}
+                placeholder={t('Filter your listings...', 'Поиск по вашим объявлениям...')}
+              />
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {(['all', 'approved', 'pending', 'paused'] as const).map((st) => (
+                <Button
+                  key={st}
+                  size="sm"
+                  variant={listingFilter === st ? 'primary' : 'secondary'}
+                  onClick={() => setListingFilter(st)}
+                >
+                  {st}
+                </Button>
+              ))}
+            </div>
+          </div>
+
           {loading ? (
             <Card padding="lg">{t('Loading your listings...', 'Загрузка ваших объявлений...')}</Card>
-          ) : myListings.length > 0 ? (
-            myListings.map((item) => {
+          ) : filteredMyListings.length > 0 ? (
+            filteredMyListings.map((item) => {
               const mkt = MARKETPLACE_BY_SLUG[item.marketplace];
+              const itemPhotos = item.photos ?? [];
               return (
                 <article key={item.id} className="mosa-seller-row">
-                  <div style={{ flex: '1 1 340px' }}>
+                  <div className="mosa-seller-row-thumb-col">
+                    {itemPhotos.length > 0 ? (
+                      <button
+                        type="button"
+                        className="mosa-seller-row-thumb-btn"
+                        onClick={() => onOpenListing(item)}
+                        aria-label={t('Preview gallery', 'Открыть галерею')}
+                      >
+                        <img src={itemPhotos[0]} alt={item.title} />
+                        <span className="mosa-seller-row-photo-pill">
+                          <Camera size={10} />
+                          {itemPhotos.length}/{MAX_LISTING_PHOTOS}
+                        </span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mosa-seller-row-thumb-empty"
+                        onClick={() => startEdit(item)}
+                      >
+                        <Camera size={16} />
+                        <span>{t('+Photos', '+Фото')}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div style={{ flex: '1 1 300px' }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginBottom: 6 }}>
                       <Badge variant={STATUS_BADGE[item.status]}>{item.status}</Badge>
                       <Badge variant="outline">
@@ -869,10 +1052,10 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
             })
           ) : (
             <EmptyState
-              title={t('You have no listings yet', 'У вас пока нет объявлений')}
+              title={t('No listings match this filter', 'Объявлений пока нет')}
               description={t(
-                'Create your first listing to appear across MOSA marketplaces and community storefronts.',
-                'Создайте первое объявление, чтобы оно появилось в маркетплейсах и витринах сообществ.',
+                'Create a listing with up to 4 photos to appear across MOSA marketplaces and community storefronts.',
+                'Создайте объявление и добавьте до 4 фото, чтобы выделиться в каталоге.',
               )}
               action={
                 <Button variant="primary" onClick={() => setTab('create')}>
@@ -887,8 +1070,23 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
 
       {tab === 'bookings' && (
         <section className="mosa-seller-list">
-          {bookings.length > 0 ? (
-            bookings.map((b) => (
+          <div className="mosa-seller-toolbar">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {(['all', 'pending', 'accepted', 'completed'] as const).map((bf) => (
+                <Button
+                  key={bf}
+                  size="sm"
+                  variant={bookingFilter === bf ? 'primary' : 'secondary'}
+                  onClick={() => setBookingFilter(bf)}
+                >
+                  {bf}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {filteredBookings.length > 0 ? (
+            filteredBookings.map((b) => (
               <article key={b.id} className="mosa-seller-row">
                 <div style={{ flex: '1 1 360px' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -955,7 +1153,7 @@ export const SellerDashboardPage: React.FC<SellerDashboardPageProps> = ({
             ))
           ) : (
             <EmptyState
-              title={t('No customer bookings yet', 'Входящих заявок пока нет')}
+              title={t('No customer bookings in this view', 'Заявок в этом фильтре нет')}
               description={t(
                 'Once approved listings go live, incoming bookings from students will appear right here.',
                 'Когда ваши объявления будут одобрены, новые заявки клиентов появятся здесь.',

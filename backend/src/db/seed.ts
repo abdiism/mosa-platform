@@ -45,6 +45,7 @@ interface SeedListing {
   communities: CommunitySlug[];
   intentions: IntentionSlug[];
   tags: string[];
+  photos?: string[];
   featured: boolean;
   launchPriorityCategory: string | null;
   status: ListingStatus;
@@ -1043,6 +1044,15 @@ const SEED_AD_SLOTS: SeedAdSlot[] = [
   },
 ];
 
+const DEFAULT_SHOWCASE_PHOTOS: Record<MarketplaceSlug, string[]> = {
+  beauty: ['/showcase/beauty-braids.svg', '/showcase/beauty-nails.svg'],
+  food: ['/showcase/food-platter.svg', '/showcase/food-spices.svg'],
+  shop: ['/showcase/shop-ankara.svg', '/showcase/shop-craft.svg'],
+  services: ['/showcase/services-studio.svg'],
+  events: ['/showcase/events-night.svg'],
+  living: ['/showcase/living-dorm.svg'],
+};
+
 export function seedDatabase(db: SqlDatabase): void {
   const existingUsers = db.prepare('SELECT COUNT(*) AS cnt FROM users').get() as { cnt: number };
   if (existingUsers.cnt > 0) {
@@ -1079,12 +1089,13 @@ export function seedDatabase(db: SqlDatabase): void {
         id, slug, seller_id, marketplace, category_group, subcategory,
         title, title_ru, summary, summary_ru, description, description_ru,
         price_rub, price_unit, action_mode, location_hub, location_zone,
-        languages_json, communities_json, intentions_json, tags_json,
+        languages_json, communities_json, intentions_json, tags_json, photos_json,
         featured, launch_priority_category, status, rating_avg, rating_count, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
 
     for (const listing of SEED_LISTINGS) {
+      const photos = listing.photos ?? (listing.featured ? DEFAULT_SHOWCASE_PHOTOS[listing.marketplace] : []);
       insertListing.run(
         listing.id,
         listing.slug,
@@ -1107,6 +1118,7 @@ export function seedDatabase(db: SqlDatabase): void {
         JSON.stringify(listing.communities),
         JSON.stringify(listing.intentions),
         JSON.stringify(listing.tags),
+        JSON.stringify(photos.slice(0, 4)),
         listing.featured ? 1 : 0,
         listing.launchPriorityCategory,
         listing.status,

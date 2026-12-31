@@ -114,3 +114,68 @@ export function verifyHmacSignature(payload: string, signature: string, secret: 
   const expected = createHmacSignature(payload, secret);
   return timingSafeEqualStrings(expected, signature);
 }
+
+export interface SignedSessionClaims {
+  sid: string;
+  uid: string;
+  role: string;
+  csrf: string;
+  exp: number;
+  name?: string;
+  email?: string;
+  lang?: string;
+  zone?: string;
+}
+
+const revokedTokenHashes = new Set<string>();
+
+export function revokeSessionHash(tokenHash: string): void {
+  revokedTokenHashes.add(tokenHash);
+  if (revokedTokenHashes.size > 10_000) {
+    const first = revokedTokenHashes.values().next().value;
+    if (first) revokedTokenHashes.delete(first);
+  }
+}
+
+export function isSessionHashRevoked(tokenHash: string): boolean {
+  return revokedTokenHashes.has(tokenHash);
+}
+
+export function signStatelessSessionToken(claims: SignedSessionClaims, secret: string): string {
+  const payloadB64 = Buffer.from(JSON.stringify(claims), 'utf8').toString('base64url');
+  const sig = createHmacSignature(payloadB64, secret);
+  return `${claims.sid}.${payloadB64}.${sig}`;
+}
+
+export function verifyStatelessSessionToken(
+  token: string,
+  secret: string,
+): SignedSessionClaims | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return null;
+    }
+    const [sid, payloadB64, sig] = parts;
+    if (!sid || !payloadB64 || !sig || !verifyHmacSignature(payloadB64, sig, secret)) {
+      return null;
+    }
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Partial<
+      SignedSessionClaims
+    >;
+    if (
+      typeof decoded.sid !== 'string' ||
+      decoded.sid !== sid ||
+      typeof decoded.uid !== 'string' ||
+      typeof decoded.role !== 'string' ||
+      typeof decoded.csrf !== 'string' ||
+      typeof decoded.exp !== 'number' ||
+      decoded.exp <= Date.now()
+    ) {
+      return null;
+    }
+    return decoded as SignedSessionClaims;
+  } catch {
+    return null;
+  }
+}

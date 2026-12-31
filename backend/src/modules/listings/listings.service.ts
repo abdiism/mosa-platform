@@ -43,6 +43,7 @@ export interface ListingRow {
   communities_json: string;
   intentions_json: string;
   tags_json: string;
+  photos_json?: string | null;
   featured: number;
   launch_priority_category: string | null;
   status: ListingStatus;
@@ -77,6 +78,7 @@ export const LISTING_BASE_SELECT = `
     l.communities_json,
     l.intentions_json,
     l.tags_json,
+    l.photos_json,
     l.featured,
     l.launch_priority_category,
     l.status,
@@ -122,6 +124,7 @@ export function mapListingRow(row: ListingRow): ListingItem {
     communities: parseStringArray<CommunitySlug>(row.communities_json),
     intentions: parseStringArray<IntentionSlug>(row.intentions_json),
     tags: parseStringArray<string>(row.tags_json),
+    photos: parseStringArray<string>(row.photos_json ?? '[]').slice(0, 4),
     featured: row.featured === 1,
     launchPriorityCategory: row.launch_priority_category,
     status: row.status,

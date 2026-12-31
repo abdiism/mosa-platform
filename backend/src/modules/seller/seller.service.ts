@@ -86,9 +86,9 @@ export function createSellerListing(
       id, slug, seller_id, marketplace, category_group, subcategory,
       title, title_ru, summary, summary_ru, description, description_ru,
       price_rub, price_unit, action_mode, location_hub, location_zone,
-      languages_json, communities_json, intentions_json, tags_json,
+      languages_json, communities_json, intentions_json, tags_json, photos_json,
       featured, launch_priority_category, status, rating_avg, rating_count, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'pending', 0, 0, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'pending', 0, 0, ?)`,
   ).run(
     id,
     slug,
@@ -111,6 +111,7 @@ export function createSellerListing(
     JSON.stringify(input.communities),
     JSON.stringify(input.intentions),
     JSON.stringify(input.tags),
+    JSON.stringify(input.photos ?? []),
     input.launchPriorityCategory ?? null,
     nowIso,
   );
@@ -211,6 +212,10 @@ export function updateSellerListing(
   if (input.tags !== undefined) {
     updates.push('tags_json = ?');
     params.push(JSON.stringify(input.tags));
+  }
+  if (input.photos !== undefined) {
+    updates.push('photos_json = ?');
+    params.push(JSON.stringify(input.photos));
   }
   if (input.launchPriorityCategory !== undefined) {
     updates.push('launch_priority_category = ?');

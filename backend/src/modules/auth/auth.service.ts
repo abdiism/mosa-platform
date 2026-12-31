@@ -6,6 +6,8 @@ import {
   generateSecureToken,
   hashPassword,
   hashToken,
+  revokeSessionHash,
+  signStatelessSessionToken,
   verifyPassword,
 } from '../../security/crypto.ts';
 import { AppError } from '../../security/errors.ts';
@@ -68,18 +70,38 @@ function mapUserRow(row: UserRow): PublicUser {
   };
 }
 
-function createSessionForUser(userId: string): IssuedSession {
+function createSessionForUser(user: PublicUser): IssuedSession {
   const db = getDb();
-  const rawSessionToken = generateSecureToken(32);
-  const tokenHash = hashToken(rawSessionToken);
   const csrfToken = generateSecureToken(32);
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + env.SESSION_TTL_MS).toISOString();
+  const expiresMs = now.getTime() + env.SESSION_TTL_MS;
+  const expiresAt = new Date(expiresMs).toISOString();
+  const sid = generateSecureToken(20);
+
+  const rawSessionToken =
+    process.env.NETLIFY === 'true'
+      ? signStatelessSessionToken(
+          {
+            sid,
+            uid: user.id,
+            role: user.role,
+            csrf: csrfToken,
+            exp: expiresMs,
+            name: user.name,
+            email: user.email,
+            lang: user.preferredLanguage,
+            zone: user.campusZone,
+          },
+          env.SESSION_SECRET,
+        )
+      : generateSecureToken(32);
+
+  const tokenHash = hashToken(rawSessionToken);
 
   db.prepare(
     `INSERT INTO sessions (token_hash, user_id, csrf_token, expires_at, created_at)
      VALUES (?, ?, ?, ?, ?)`,
-  ).run(tokenHash, userId, csrfToken, expiresAt, now.toISOString());
+  ).run(tokenHash, user.id, csrfToken, expiresAt, now.toISOString());
 
   return { rawSessionToken, csrfToken, expiresAt };
 }
@@ -145,7 +167,7 @@ export function registerUser(input: RegisterInput, ipAddress: string): AuthResul
     createdAt: nowIso,
   };
 
-  const session = createSessionForUser(userId);
+  const session = createSessionForUser(user);
 
   recordAuditEvent({
     eventType: 'AUTH_REGISTER_SUCCESS',
@@ -203,7 +225,7 @@ export function loginUser(input: LoginInput, ipAddress: string): AuthResult {
   }
 
   const user = mapUserRow(row);
-  const session = createSessionForUser(user.id);
+  const session = createSessionForUser(user);
 
   recordAuditEvent({
     eventType: 'AUTH_LOGIN_SUCCESS',
@@ -227,6 +249,7 @@ export function logoutSession(
     return;
   }
 
+  revokeSessionHash(sessionId);
   const db = getDb();
   db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sessionId);
 

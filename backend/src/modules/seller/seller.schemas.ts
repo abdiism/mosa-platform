@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   safeIdSchema,
+  safeListingPhotosSchema,
   safeOptionalStringSchema,
   safeStringSchema,
 } from '../../security/sanitize.ts';
@@ -31,6 +32,7 @@ export const createSellerListingSchema = z.object({
   communities: z.array(communityEnum).min(1).max(16),
   intentions: z.array(intentionEnum).max(10).default([]),
   tags: z.array(safeStringSchema(2, 40)).max(15).default([]),
+  photos: safeListingPhotosSchema.default([]),
   launchPriorityCategory: safeIdSchema.nullable().optional(),
 });
 
